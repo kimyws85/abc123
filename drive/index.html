@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>에이전트 테스트 드라이브</title>
+<style>
+  :root{--bg:#f5f7fb;--card:#fff;--line:#e3e8f2;--text:#1b2333;--sub:#6b7690;--brand:#3b66f5;--soft:#eaf0ff;--danger:#d93a3a}
+  @media (prefers-color-scheme:dark){:root{--bg:#10141f;--card:#1a2030;--line:#2b3349;--text:#e8ecf6;--sub:#98a3bd;--brand:#6f90ff;--soft:#232d4a;--danger:#ff7070}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Malgun Gothic",system-ui,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px}
+  h1{margin:0;font-size:24px}
+  .sub{color:var(--sub);font-size:13px}
+  button,input,select{font:inherit;color:inherit}
+  button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer}
+  button:hover{border-color:var(--brand)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  button.danger{color:var(--danger)}
+  :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  #drop{margin:18px 0;border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;background:var(--card);cursor:pointer}
+  #drop.over{border-color:var(--brand);background:var(--soft)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  #search{flex:1;min-width:180px}
+  input[type=search],select,dialog input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
+  nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  nav button{border:0;background:none;padding:2px 6px;color:var(--brand)}
+  ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  li{display:grid;grid-template-columns:40px 1fr 150px 80px auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+  li:first-child{border-top:0}
+  li:hover{background:var(--soft)}
+  .icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:var(--soft)}
+  .name{border:0;background:none;padding:0;text-align:left;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .name:hover{color:var(--brand)}
+  .meta{color:var(--sub);font-size:13px}
+  .row-actions{display:flex;gap:6px}
+  .row-actions button{padding:4px 10px;font-size:13px}
+  .empty{padding:48px 20px;text-align:center;color:var(--sub)}
+  dialog{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card);color:var(--text);width:min(380px,92vw)}
+  dialog::backdrop{background:#0007}
+  dialog input{width:100%;margin:12px 0 16px}
+  .end{display:flex;justify-content:flex-end;gap:8px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:none;gap:14px;align-items:center;background:#1b2333;color:#fff;padding:12px 18px;border-radius:12px;max-width:92vw;box-shadow:0 8px 24px #0005}
+  #toast.show{display:flex}
+  #toast button{background:none;border:0;color:#9db4ff;font-weight:700;padding:0}
+  #login{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;text-align:center;padding:20px}
+  #login[hidden]{display:none}
+  h2{font-size:17px;margin:26px 0 10px}
+  #decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .deck{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+  .deck:hover{transform:translateY(-3px);box-shadow:0 10px 26px #0003}
+  .cover{display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:0;background:var(--soft)}
+  .cover img{width:100%;height:100%;object-fit:contain;display:block}
+  .deck div{padding:12px 14px}
+  .deck b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .deck .row-actions{padding:10px 0 0;flex-wrap:wrap}
+  #viewer{width:min(1100px,96vw);padding:14px}
+  #stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain;display:block}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .bar.bottom{margin:10px 0 0;justify-content:center}
+  #strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px}
+  #strip button{flex:0 0 120px;aspect-ratio:16/9;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px;color:var(--sub)}
+  #strip button[aria-current=true]{border-color:var(--brand)}
+  #strip img{width:100%;height:100%;object-fit:cover;display:block}
+  @media (max-width:420px){#decks{grid-template-columns:1fr}}
+  @media (max-width:700px){li{grid-template-columns:40px 1fr}li .meta{display:none}.row-actions{grid-column:2}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div>
+    <h1>🤖 에이전트 테스트 드라이브</h1>
+    <p>Google 계정으로 로그인하면 내 드라이브의 테스트 폴더와 슬라이드를 볼 수 있습니다.<br><span class="sub">등록된 테스트 사용자만 로그인할 수 있습니다.</span></p>
+    <button id="loginBtn" class="primary">Google 계정으로 로그인</button>
+    <p id="loginMsg" class="sub" role="status"></p>
+  </div>
+</div>
+<main>
+  <header>
+    <div>
+      <h1>🤖 에이전트 테스트 드라이브</h1>
+      <div class="sub" id="status" aria-live="polite">불러오는 중…</div>
+    </div>
+    <div class="actions">
+      <button data-new="folder">📁 새 폴더</button>
+      <button data-new="doc">📝 문서</button>
+      <button data-new="sheet">📊 시트</button>
+      <button data-new="slide">📽 슬라이드</button>
+      <button id="driveLink">드라이브에서 열기 ↗</button>
+    </div>
+  </header>
+
+  <h2>📽 슬라이드</h2>
+  <section id="decks"><div class="sub">슬라이드를 불러오는 중…</div></section>
+  <h2>📁 폴더 파일</h2>
+
+  <div id="drop" tabindex="0" role="button">
+    <b>⬆ 파일을 여기로 끌어다 놓거나 클릭해서 올리기</b>
+    <div class="sub">여러 파일 가능 · 파일당 100MB까지</div>
+    <input id="picker" type="file" multiple hidden>
+  </div>
+
+  <div class="tools">
+    <input id="search" type="search" placeholder="이 폴더에서 검색  ( / )" aria-label="검색">
+    <select id="sort" aria-label="정렬">
+      <option value="recent">최근 수정순</option>
+      <option value="name">이름순</option>
+      <option value="size">크기순</option>
+    </select>
+    <button id="refresh">⟳ 새로고침</button>
+    <button id="logout">로그아웃</button>
+  </div>
+
+  <nav id="crumbs" aria-label="현재 위치"></nav>
+  <ul id="list"></ul>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <b id="dlgTitle"></b>
+    <input id="dlgInput" maxlength="200">
+    <div class="end"><button value="cancel" formnovalidate>취소</button><button class="primary" value="ok" id="dlgOk">확인</button></div>
+  </form>
+</dialog>
+<dialog id="viewer" aria-label="슬라이드 미리보기">
+  <div class="bar"><b id="vTitle"></b><span><button id="vShow" class="primary">▶ 슬라이드쇼</button> <button id="vClose">닫기 ✕</button></span></div>
+  <img id="stage" alt="">
+  <div class="bar bottom"><button id="vPrev" aria-label="이전">◀</button><span id="vNum" class="sub"></span><button id="vNext" aria-label="다음">▶</button></div>
+  <div id="strip"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://accounts.google.com/gsi/client"></script>
+<script src="drive-api.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const FOLDER = "application/vnd.google-apps.folder";
+const KIND = {folder:"새 폴더", doc:"새 문서", sheet:"새 시트", slide:"새 슬라이드"};
+let path = [], items = [], folder = "", toastTimer;
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+const post = (url, body) => api(url, {method: "POST", body: JSON.stringify(body)});
+
+function toast(msg, action) {
+  const t = $("#toast"); t.replaceChildren(msg);
+  if (action) t.append(el("button", {textContent: action.label, onclick: () => { t.classList.remove("show"); action.run(); }}));
+  t.classList.add("show"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), action ? 8000 : 3500);
+}
+
+async function load(id = folder) {
+  $("#status").textContent = "불러오는 중…";
+  try {
+    const data = await api("/api/list?folder=" + encodeURIComponent(id));
+    path = data.path; items = data.items; folder = path.at(-1).id;
+    render();
+  } catch (e) { $("#status").textContent = "⚠ " + e.message; toast(e.message, {label: "다시 시도", run: () => load(id)}); }
+}
+
+const icon = (m) => m === FOLDER ? "📁" : m.endsWith("document") ? "📝" : m.endsWith("spreadsheet") ? "📊" :
+  m.endsWith("presentation") ? "📽" : m.startsWith("image/") ? "🖼" : m === "application/pdf" ? "📕" : "📄";
+const size = (n) => !n ? "-" : n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " KB" : (n / 1048576).toFixed(1) + " MB";
+
+function render() {
+  $("#crumbs").replaceChildren(...path.flatMap((p, i) => [
+    ...(i ? [el("span", {textContent: "›", className: "sub"})] : []),
+    el("button", {textContent: p.name, onclick: () => load(p.id)}),
+  ]));
+  const q = $("#search").value.trim().toLowerCase(), sort = $("#sort").value;
+  const shown = items.filter((f) => f.name.toLowerCase().includes(q)).sort((a, b) =>
+    (b.mimeType === FOLDER) - (a.mimeType === FOLDER) ||
+    (sort === "name" ? a.name.localeCompare(b.name, "ko") : sort === "size" ? (b.size || 0) - (a.size || 0) : b.modifiedTime.localeCompare(a.modifiedTime)));
+  $("#status").textContent = `항목 ${items.length}개` + (q ? ` · 검색 결과 ${shown.length}개` : "");
+  const list = $("#list");
+  if (!shown.length) return list.replaceChildren(el("li", {className: "empty", style: "display:block",
+    textContent: q ? "검색 결과가 없습니다." : "아직 비어 있습니다. 파일을 끌어다 놓거나 위 버튼으로 만들어 보세요."}));
+  list.replaceChildren(...shown.map((f) => {
+    const open = () => f.mimeType === FOLDER ? ($("#search").value = "", load(f.id)) : window.open(f.webViewLink, "_blank", "noopener");
+    return el("li", {},
+      el("div", {className: "icon", textContent: icon(f.mimeType)}),
+      el("button", {className: "name", textContent: f.name, title: f.name, onclick: open}),
+      el("span", {className: "meta", textContent: new Date(f.modifiedTime).toLocaleString("ko-KR", {dateStyle: "medium", timeStyle: "short"})}),
+      el("span", {className: "meta", textContent: size(Number(f.size))}),
+      el("div", {className: "row-actions"},
+        el("button", {textContent: "열기", onclick: open}),
+        el("button", {textContent: "이름 변경", onclick: () => rename(f)}),
+        el("button", {textContent: "삭제", className: "danger", onclick: () => trash(f)})));
+  }));
+}
+
+function ask(title, value = "") {
+  const d = $("#dlg"), input = $("#dlgInput");
+  $("#dlgTitle").textContent = title; input.value = value; d.returnValue = "";
+  d.showModal(); input.select();
+  return new Promise((ok) => d.addEventListener("close", () => ok(d.returnValue === "ok" ? input.value.trim() : ""), {once: true}));
+}
+async function run(msg, fn) {
+  $("#status").textContent = msg;
+  try { await fn(); } catch (e) { toast("⚠ " + e.message); }
+  await load();
+}
+async function create(type) {
+  const name = await ask(KIND[type] + " 이름", KIND[type]);
+  if (name) run("만드는 중…", async () => { await post("/api/create", {folder, type, name}); toast(`'${name}' 만들었습니다.`); });
+}
+async function rename(f) {
+  const name = await ask("새 이름", f.name);
+  if (name && name !== f.name) run("이름을 바꾸는 중…", async () => { await post("/api/rename", {id: f.id, name}); toast("이름을 바꿨습니다."); });
+}
+function trash(f) {
+  run("휴지통으로 옮기는 중…", async () => {
+    await post("/api/trash", {id: f.id});
+    toast(`'${f.name}' 휴지통으로 옮겼습니다.`, {label: "되돌리기", run: () => run("되돌리는 중…", () => post("/api/trash", {id: f.id, restore: true}))});
+  });
+}
+async function upload(fileList) {
+  const all = [...fileList], target = folder; let done = 0;
+  if (!all.length) return;
+  for (const file of all) {
+    $("#status").textContent = `올리는 중 ${done + 1}/${all.length}: ${file.name}`;
+    try {
+      await api("/api/upload?" + new URLSearchParams({folder: target, name: file.name, type: file.type}), {method: "POST", body: file});
+      done++;
+    } catch (e) { toast(`⚠ ${file.name}: ${e.message}`); }
+  }
+  if (done) toast(`${done}개 파일을 올렸습니다.`);
+  load();
+}
+
+document.querySelectorAll("[data-new]").forEach((b) => b.onclick = () => create(b.dataset.new));
+$("#driveLink").onclick = () => window.open("https://drive.google.com/drive/folders/" + folder, "_blank", "noopener");
+$("#refresh").onclick = () => load();
+$("#search").oninput = render;
+$("#sort").onchange = render;
+const drop = $("#drop"), picker = $("#picker");
+drop.onclick = () => picker.click();
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); picker.click(); } };
+picker.onclick = (e) => e.stopPropagation();
+picker.onchange = () => { upload(picker.files); picker.value = ""; };
+addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) drop.classList.remove("over"); });
+addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); upload(e.dataTransfer.files); });
+addEventListener("keydown", (e) => { if (e.key === "/" && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $("#search").focus(); } });
+const slideUrl = (id, mode) => `https://docs.google.com/presentation/d/${encodeURIComponent(id)}/${mode}`;
+const openUrl = (u) => window.open(u, "_blank", "noopener");
+let deck, page = 0, watcher;
+const urls = new Map();
+function thumbUrl(id, p) {
+  const key = id + "/" + p;
+  if (!urls.has(key)) urls.set(key, api("/api/thumb?" + new URLSearchParams({id, page: p})).then((r) => r.url)
+    .catch((e) => { urls.delete(key); throw e; }));
+  return urls.get(key);
+}
+async function show(i) {
+  const d = deck;
+  page = Math.max(0, Math.min(i, d.pages.length - 1));
+  $("#vNum").textContent = `${page + 1} / ${d.pages.length}`;
+  [...$("#strip").children].forEach((b, n) => b.setAttribute("aria-current", n === page));
+  $("#strip").children[page]?.scrollIntoView({block: "nearest", inline: "center"});
+  const want = page;
+  try {
+    const u = await thumbUrl(d.id, d.pages[want]);
+    if (d === deck && want === page) { $("#stage").src = u; $("#stage").alt = `${d.name} ${want + 1}쪽`; }
+  } catch (e) { toast("⚠ " + e.message); }
+}
+function view(d) {
+  deck = d; $("#vTitle").textContent = d.name; $("#stage").removeAttribute("src");
+  watcher?.disconnect();
+  watcher = new IntersectionObserver((list) => list.filter((x) => x.isIntersecting).forEach(({target}) => {
+    watcher.unobserve(target);
+    thumbUrl(d.id, d.pages[target.dataset.n]).then((u) => target.replaceChildren(el("img", {src: u, alt: ""}))).catch(() => {});
+  }), {root: $("#strip")});
+  $("#strip").replaceChildren(...d.pages.map((_, n) => el("button", {textContent: n + 1, title: `${n + 1}쪽`, onclick: () => show(n)})));
+  $("#viewer").showModal();
+  [...$("#strip").children].forEach((b, n) => { b.dataset.n = n; watcher.observe(b); });
+  show(0);
+}
+async function loadDecks() {
+  const box = $("#decks");
+  try {
+    const {decks} = await api("/api/decks");
+    box.replaceChildren(...decks.map((d) => el("article", {className: "deck"},
+      el("button", {className: "cover", title: "미리보기", onclick: () => view(d)}, ...(d.cover ? [el("img", {src: d.cover, alt: d.name + " 표지"})] : [])),
+      el("div", {},
+        el("b", {textContent: d.name, title: d.name}),
+        el("span", {className: "sub", textContent: `${d.pages.length}장 · ${new Date(d.modifiedTime).toLocaleDateString("ko-KR")}`}),
+        el("div", {className: "row-actions"},
+          el("button", {textContent: "미리보기", className: "primary", onclick: () => view(d)}),
+          el("button", {textContent: "▶ 슬라이드쇼", onclick: () => openUrl(slideUrl(d.id, "present"))}),
+          el("button", {textContent: "편집 ↗", onclick: () => openUrl(slideUrl(d.id, "edit"))}))))));
+    if (!decks.length) box.replaceChildren(el("div", {className: "sub", textContent: "표시할 슬라이드가 없습니다."}));
+  } catch (e) { box.replaceChildren(el("button", {textContent: "⚠ 슬라이드를 불러오지 못했습니다. 다시 시도", onclick: loadDecks})); }
+}
+$("#vPrev").onclick = () => show(page - 1);
+$("#vNext").onclick = () => show(page + 1);
+$("#vClose").onclick = () => $("#viewer").close();
+$("#vShow").onclick = () => openUrl(slideUrl(deck.id, "present"));
+$("#viewer").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); show(page - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); show(page + 1); }
+});
+$("#refresh").addEventListener("click", loadDecks);
+startAuth(() => { load(); loadDecks(); });
+</script>
+</body>
+</html>
